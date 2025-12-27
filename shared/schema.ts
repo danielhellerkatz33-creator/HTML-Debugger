@@ -60,7 +60,35 @@ export const players = pgTable("players", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertPlayerSchema = createInsertSchema(players).omit({ id: true, createdAt: true });
+export const insertPlayerSchema = createInsertSchema(players).omit({ id: true, createdAt: true }).extend({
+  nickname: z.string().optional().nullable(),
+  nationality: z.string().optional().default("England"),
+  birthYear: z.number().optional().nullable(),
+  hand: z.string().optional().default("R"),
+  walkOn: z.string().optional().nullable(),
+  avatar: z.string().optional().nullable(),
+  ranking: z.number().optional().default(999),
+  prizeMoney: z.number().optional().default(0),
+  scoringPower: z.number().optional().default(50),
+  triplePrecision: z.number().optional().default(50),
+  throwConsistency: z.number().optional().default(50),
+  firstDart: z.number().optional().default(50),
+  tempoStability: z.number().optional().default(50),
+  doubleRate: z.number().optional().default(50),
+  keyDoubles: z.number().optional().default(50),
+  checkoutIQ: z.number().optional().default(50),
+  highFinish: z.number().optional().default(50),
+  matchDart: z.number().optional().default(50),
+  nerves: z.number().optional().default(50),
+  focus: z.number().optional().default(50),
+  resilience: z.number().optional().default(50),
+  confidence: z.number().optional().default(50),
+  clutch: z.number().optional().default(50),
+  stamina: z.number().optional().default(50),
+  experience: z.number().optional().default(50),
+  form: z.number().optional().default(50),
+  momentum: z.number().optional().default(50),
+});
 export type Player = typeof players.$inferSelect;
 export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
 

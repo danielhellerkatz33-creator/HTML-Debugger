@@ -36,13 +36,21 @@ export async function registerRoutes(
     }
 
     const currentDate = new Date(state.currentDate);
+    const oldDayOfWeek = currentDate.getDay();
     currentDate.setDate(currentDate.getDate() + 1);
+    const newDayOfWeek = currentDate.getDay();
     
     const newDateStr = currentDate.toISOString().split('T')[0];
     const newYear = currentDate.getFullYear();
     
+    let newWeekNumber = state.weekNumber || 1;
+    if (newDayOfWeek < oldDayOfWeek || oldDayOfWeek === 0) {
+      newWeekNumber++;
+    }
+    
     const updatedState = await storage.updateGameState(state.id, {
       currentDate: newDateStr,
+      weekNumber: newWeekNumber,
       season: newYear
     });
 

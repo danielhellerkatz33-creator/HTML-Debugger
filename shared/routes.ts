@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { insertPlayerSchema, insertEventSchema, insertLogSchema, insertMatchSchema, insertGameStateSchema, players, events, logs, matches, gameState } from './schema';
 
+export type { InsertPlayer, Player, InsertEvent, Event, InsertMatch, Match, InsertGameState, GameState, InsertLog, Log } from './schema';
+
 export const errorSchemas = {
   validation: z.object({
     message: z.string(),
