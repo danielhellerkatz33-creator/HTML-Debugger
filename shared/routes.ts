@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { insertPlayerSchema, insertEventSchema, insertLogSchema, insertMatchSchema, insertGameStateSchema, players, events, logs, matches, gameState } from './schema';
+import { insertPlayerSchema, insertEventSchema, insertLogSchema, insertMatchSchema, insertGameStateSchema, insertTitleSchema, insertTitleHistorySchema, players, events, logs, matches, gameState, titles, titleHistory } from './schema';
 
-export type { InsertPlayer, Player, InsertEvent, Event, InsertMatch, Match, InsertGameState, GameState, InsertLog, Log } from './schema';
+export type { InsertPlayer, Player, InsertEvent, Event, InsertMatch, Match, InsertGameState, GameState, InsertLog, Log, InsertTitle, Title, InsertTitleHistory, TitleHistory } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -145,6 +145,78 @@ export const api = {
       input: insertLogSchema,
       responses: {
         201: z.custom<typeof logs.$inferSelect>(),
+      },
+    },
+  },
+  titles: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/titles',
+      responses: {
+        200: z.array(z.custom<typeof titles.$inferSelect>()),
+      },
+    },
+    get: {
+      method: 'GET' as const,
+      path: '/api/titles/:id',
+      responses: {
+        200: z.custom<typeof titles.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/titles',
+      input: insertTitleSchema,
+      responses: {
+        201: z.custom<typeof titles.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/titles/:id',
+      input: insertTitleSchema.partial(),
+      responses: {
+        200: z.custom<typeof titles.$inferSelect>(),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/titles/:id',
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    },
+  },
+  titleHistory: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/titles/:titleId/history',
+      responses: {
+        200: z.array(z.custom<typeof titleHistory.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/titles/:titleId/history',
+      input: insertTitleHistorySchema,
+      responses: {
+        201: z.custom<typeof titleHistory.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/title-history/:id',
+      input: insertTitleHistorySchema.partial(),
+      responses: {
+        200: z.custom<typeof titleHistory.$inferSelect>(),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
       },
     },
   }

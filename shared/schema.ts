@@ -169,6 +169,7 @@ export const events = pgTable("events", {
   image: text("image"),
   status: text("status").default("Upcoming"),
   description: text("description"),
+  titleId: integer("title_id"), // Link to the title this event awards
 });
 
 export const insertEventSchema = createInsertSchema(events).omit({ id: true });
@@ -208,3 +209,40 @@ export const logs = pgTable("logs", {
 export const insertLogSchema = createInsertSchema(logs).omit({ id: true, createdAt: true });
 export type Log = typeof logs.$inferSelect;
 export type InsertLog = z.infer<typeof insertLogSchema>;
+
+// ============================================
+// TITLES - Championship titles (PDC World Champion, etc.)
+// ============================================
+export const titles = pgTable("titles", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  shortName: text("short_name"),
+  category: text("category").default("Major"), // Major, TV, Pro Tour, Minor
+  prestige: integer("prestige").default(50), // 0-100 how prestigious is this title
+  description: text("description"),
+  image: text("image"), // Title logo/badge
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertTitleSchema = createInsertSchema(titles).omit({ id: true, createdAt: true });
+export type Title = typeof titles.$inferSelect;
+export type InsertTitle = z.infer<typeof insertTitleSchema>;
+
+// ============================================
+// TITLE HISTORY - Track who held which title when
+// ============================================
+export const titleHistory = pgTable("title_history", {
+  id: serial("id").primaryKey(),
+  titleId: integer("title_id").notNull(),
+  eventId: integer("event_id"), // Which event was this title won at
+  playerId: integer("player_id").notNull(), // The winner
+  wonDate: date("won_date").notNull(), // When they won it
+  lostDate: date("lost_date"), // When they lost it (null = current holder)
+  defenses: integer("defenses").default(0), // How many times they defended it
+  notes: text("notes"),
+});
+
+export const insertTitleHistorySchema = createInsertSchema(titleHistory).omit({ id: true });
+export type TitleHistory = typeof titleHistory.$inferSelect;
+export type InsertTitleHistory = z.infer<typeof insertTitleHistorySchema>;

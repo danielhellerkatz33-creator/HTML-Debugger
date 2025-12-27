@@ -183,6 +183,88 @@ export async function registerRoutes(
   });
 
   // ============================================
+  // TITLES
+  // ============================================
+  app.get(api.titles.list.path, async (req, res) => {
+    const titles = await storage.getTitles();
+    res.json(titles);
+  });
+
+  app.get(api.titles.get.path, async (req, res) => {
+    const title = await storage.getTitle(Number(req.params.id));
+    if (!title) return res.status(404).json({ message: "Title not found" });
+    res.json(title);
+  });
+
+  app.post(api.titles.create.path, async (req, res) => {
+    try {
+      const input = api.titles.create.input.parse(req.body);
+      const title = await storage.createTitle(input);
+      res.status(201).json(title);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.put(api.titles.update.path, async (req, res) => {
+    try {
+      const input = api.titles.update.input.parse(req.body);
+      const title = await storage.updateTitle(Number(req.params.id), input);
+      res.json(title);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      res.status(404).json({ message: "Title not found" });
+    }
+  });
+
+  app.delete(api.titles.delete.path, async (req, res) => {
+    await storage.deleteTitle(Number(req.params.id));
+    res.status(204).send();
+  });
+
+  // ============================================
+  // TITLE HISTORY
+  // ============================================
+  app.get(api.titleHistory.list.path, async (req, res) => {
+    const history = await storage.getTitleHistory(Number(req.params.titleId));
+    res.json(history);
+  });
+
+  app.post(api.titleHistory.create.path, async (req, res) => {
+    try {
+      const input = api.titleHistory.create.input.parse(req.body);
+      const entry = await storage.createTitleHistory({
+        ...input,
+        titleId: Number(req.params.titleId)
+      });
+      res.status(201).json(entry);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.put(api.titleHistory.update.path, async (req, res) => {
+    try {
+      const input = api.titleHistory.update.input.parse(req.body);
+      const entry = await storage.updateTitleHistory(Number(req.params.id), input);
+      res.json(entry);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      res.status(404).json({ message: "Title history entry not found" });
+    }
+  });
+
+  // ============================================
   // OBJECT STORAGE ROUTES
   // ============================================
   registerObjectStorageRoutes(app);

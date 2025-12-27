@@ -1,6 +1,6 @@
-import { players, events, logs, matches, gameState, type Player, type InsertPlayer, type Event, type InsertEvent, type Log, type InsertLog, type Match, type InsertMatch, type GameState, type InsertGameState } from "@shared/schema";
+import { players, events, logs, matches, gameState, titles, titleHistory, type Player, type InsertPlayer, type Event, type InsertEvent, type Log, type InsertLog, type Match, type InsertMatch, type GameState, type InsertGameState, type Title, type InsertTitle, type TitleHistory, type InsertTitleHistory } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getGameState(): Promise<GameState | undefined>;
@@ -24,6 +24,16 @@ export interface IStorage {
 
   getLogs(): Promise<Log[]>;
   createLog(log: InsertLog): Promise<Log>;
+
+  getTitles(): Promise<Title[]>;
+  getTitle(id: number): Promise<Title | undefined>;
+  createTitle(title: InsertTitle): Promise<Title>;
+  updateTitle(id: number, updates: Partial<InsertTitle>): Promise<Title>;
+  deleteTitle(id: number): Promise<void>;
+
+  getTitleHistory(titleId: number): Promise<TitleHistory[]>;
+  createTitleHistory(entry: InsertTitleHistory): Promise<TitleHistory>;
+  updateTitleHistory(id: number, updates: Partial<InsertTitleHistory>): Promise<TitleHistory>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -92,6 +102,37 @@ export class DatabaseStorage implements IStorage {
   async createLog(log: InsertLog): Promise<Log> {
     const [newLog] = await db.insert(logs).values(log).returning();
     return newLog;
+  }
+
+  async getTitles(): Promise<Title[]> {
+    return await db.select().from(titles);
+  }
+  async getTitle(id: number): Promise<Title | undefined> {
+    const [title] = await db.select().from(titles).where(eq(titles.id, id));
+    return title;
+  }
+  async createTitle(title: InsertTitle): Promise<Title> {
+    const [newTitle] = await db.insert(titles).values(title).returning();
+    return newTitle;
+  }
+  async updateTitle(id: number, updates: Partial<InsertTitle>): Promise<Title> {
+    const [updated] = await db.update(titles).set(updates).where(eq(titles.id, id)).returning();
+    return updated;
+  }
+  async deleteTitle(id: number): Promise<void> {
+    await db.delete(titles).where(eq(titles.id, id));
+  }
+
+  async getTitleHistory(titleId: number): Promise<TitleHistory[]> {
+    return await db.select().from(titleHistory).where(eq(titleHistory.titleId, titleId)).orderBy(desc(titleHistory.wonDate));
+  }
+  async createTitleHistory(entry: InsertTitleHistory): Promise<TitleHistory> {
+    const [newEntry] = await db.insert(titleHistory).values(entry).returning();
+    return newEntry;
+  }
+  async updateTitleHistory(id: number, updates: Partial<InsertTitleHistory>): Promise<TitleHistory> {
+    const [updated] = await db.update(titleHistory).set(updates).where(eq(titleHistory.id, id)).returning();
+    return updated;
   }
 }
 
