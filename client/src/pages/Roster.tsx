@@ -20,7 +20,10 @@ import {
   MapPin,
   FileText,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  ArrowUpDown,
+  SortAsc,
+  SortDesc
 } from "lucide-react";
 import { 
   Dialog, 
@@ -84,14 +87,127 @@ function formatDate(dateStr: string | null | undefined): string {
   return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
+const countryToCode: Record<string, string> = {
+  "England": "gb-eng",
+  "Scotland": "gb-sct",
+  "Schottland": "gb-sct",
+  "Wales": "gb-wls",
+  "Northern Ireland": "gb-nir",
+  "Nordirland": "gb-nir",
+  "United Kingdom": "gb",
+  "Deutschland": "de",
+  "Germany": "de",
+  "Netherlands": "nl",
+  "Niederlande": "nl",
+  "Belgium": "be",
+  "Belgien": "be",
+  "Australia": "au",
+  "Australien": "au",
+  "Canada": "ca",
+  "Kanada": "ca",
+  "USA": "us",
+  "United States": "us",
+  "Ireland": "ie",
+  "Irland": "ie",
+  "Austria": "at",
+  "Österreich": "at",
+  "Switzerland": "ch",
+  "Schweiz": "ch",
+  "France": "fr",
+  "Frankreich": "fr",
+  "Spain": "es",
+  "Spanien": "es",
+  "Portugal": "pt",
+  "Italy": "it",
+  "Italien": "it",
+  "Poland": "pl",
+  "Polen": "pl",
+  "Czech Republic": "cz",
+  "Tschechien": "cz",
+  "Hungary": "hu",
+  "Ungarn": "hu",
+  "Sweden": "se",
+  "Schweden": "se",
+  "Norway": "no",
+  "Norwegen": "no",
+  "Denmark": "dk",
+  "Dänemark": "dk",
+  "Finland": "fi",
+  "Finnland": "fi",
+  "Japan": "jp",
+  "China": "cn",
+  "South Africa": "za",
+  "Südafrika": "za",
+  "New Zealand": "nz",
+  "Neuseeland": "nz",
+  "Philippines": "ph",
+  "Philippinen": "ph",
+  "Lithuania": "lt",
+  "Litauen": "lt",
+  "Latvia": "lv",
+  "Lettland": "lv",
+  "Russia": "ru",
+  "Russland": "ru",
+  "Greece": "gr",
+  "Griechenland": "gr",
+  "Croatia": "hr",
+  "Kroatien": "hr",
+  "Slovenia": "si",
+  "Slowenien": "si",
+  "Slovakia": "sk",
+  "Slowakei": "sk",
+  "Romania": "ro",
+  "Rumänien": "ro",
+  "Bulgaria": "bg",
+  "Bulgarien": "bg",
+  "Singapore": "sg",
+  "Singapur": "sg",
+  "Hong Kong": "hk",
+  "Hongkong": "hk",
+  "Brazil": "br",
+  "Brasilien": "br",
+  "Gibraltar": "gi",
+};
+
+function CountryFlag({ country }: { country: string | null | undefined }) {
+  if (!country) return null;
+  const code = countryToCode[country] || null;
+  if (!code) return null;
+  return (
+    <img 
+      src={`https://flagcdn.com/16x12/${code}.png`}
+      srcSet={`https://flagcdn.com/32x24/${code}.png 2x`}
+      alt={country}
+      className="inline-block mr-1.5"
+      style={{ width: 16, height: 12 }}
+    />
+  );
+}
+
+type SortOption = "name" | "overall" | "ranking";
+
 export default function Roster() {
   const { data: players, isLoading } = usePlayers();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>("name");
+  const [sortAsc, setSortAsc] = useState(true);
 
-  const selectedPlayer = players?.find(p => p.id === selectedId);
-  const currentIndex = players?.findIndex(p => p.id === selectedId) ?? -1;
+  const sortedPlayers = [...(players || [])].sort((a, b) => {
+    let cmp = 0;
+    if (sortBy === "name") {
+      cmp = a.name.localeCompare(b.name);
+    } else if (sortBy === "overall") {
+      cmp = (b.overall || 0) - (a.overall || 0);
+    } else if (sortBy === "ranking") {
+      cmp = (a.ranking || 999) - (b.ranking || 999);
+    }
+    return sortAsc ? cmp : -cmp;
+  });
+
+  const selectedPlayer = sortedPlayers?.find(p => p.id === selectedId);
+  const currentIndex = sortedPlayers?.findIndex(p => p.id === selectedId) ?? -1;
   
   useEffect(() => {
     if (!selectedId && players?.length && players.length > 0) {
@@ -100,14 +216,23 @@ export default function Roster() {
   }, [players, selectedId]);
 
   const goToPrev = () => {
-    if (players && currentIndex > 0) {
-      setSelectedId(players[currentIndex - 1].id);
+    if (sortedPlayers && currentIndex > 0) {
+      setSelectedId(sortedPlayers[currentIndex - 1].id);
     }
   };
 
   const goToNext = () => {
-    if (players && currentIndex < players.length - 1) {
-      setSelectedId(players[currentIndex + 1].id);
+    if (sortedPlayers && currentIndex < sortedPlayers.length - 1) {
+      setSelectedId(sortedPlayers[currentIndex + 1].id);
+    }
+  };
+
+  const toggleSort = (option: SortOption) => {
+    if (sortBy === option) {
+      setSortAsc(!sortAsc);
+    } else {
+      setSortBy(option);
+      setSortAsc(option === "name");
     }
   };
 
@@ -118,18 +243,49 @@ export default function Roster() {
 
       <main className="flex-1 flex overflow-hidden">
         <div className="w-72 border-r border-white/5 bg-background/50 flex flex-col">
-          <div className="p-3 border-b border-white/5 flex justify-between items-center bg-card/20">
-            <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-              {players?.length || 0} Spieler
-            </span>
-            <Button 
-              size="sm" 
-              onClick={() => setIsCreateOpen(true)}
-              className="bg-primary/10 text-primary border border-primary/20"
-              data-testid="button-add-player"
-            >
-              <Plus className="w-4 h-4 mr-1" /> Neu
-            </Button>
+          <div className="p-3 border-b border-white/5 bg-card/20 space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                {players?.length || 0} Spieler
+              </span>
+              <Button 
+                size="sm" 
+                onClick={() => setIsCreateOpen(true)}
+                className="bg-primary/10 text-primary border border-primary/20"
+                data-testid="button-add-player"
+              >
+                <Plus className="w-4 h-4 mr-1" /> Neu
+              </Button>
+            </div>
+            <div className="flex gap-1">
+              <Button
+                size="sm"
+                variant={sortBy === "name" ? "default" : "ghost"}
+                onClick={() => toggleSort("name")}
+                className="flex-1 text-xs h-7"
+                data-testid="sort-name"
+              >
+                Name {sortBy === "name" && (sortAsc ? <SortAsc className="w-3 h-3 ml-1" /> : <SortDesc className="w-3 h-3 ml-1" />)}
+              </Button>
+              <Button
+                size="sm"
+                variant={sortBy === "overall" ? "default" : "ghost"}
+                onClick={() => toggleSort("overall")}
+                className="flex-1 text-xs h-7"
+                data-testid="sort-overall"
+              >
+                OVR {sortBy === "overall" && (sortAsc ? <SortAsc className="w-3 h-3 ml-1" /> : <SortDesc className="w-3 h-3 ml-1" />)}
+              </Button>
+              <Button
+                size="sm"
+                variant={sortBy === "ranking" ? "default" : "ghost"}
+                onClick={() => toggleSort("ranking")}
+                className="flex-1 text-xs h-7"
+                data-testid="sort-ranking"
+              >
+                Rank {sortBy === "ranking" && (sortAsc ? <SortAsc className="w-3 h-3 ml-1" /> : <SortDesc className="w-3 h-3 ml-1" />)}
+              </Button>
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1">
@@ -142,7 +298,7 @@ export default function Roster() {
                 <p className="text-xs mt-2">Klicke "Neu"</p>
               </div>
             ) : (
-              players?.map((player) => (
+              sortedPlayers?.map((player) => (
                 <div
                   key={player.id}
                   onClick={() => setSelectedId(player.id)}
@@ -171,7 +327,8 @@ export default function Roster() {
                         {player.overall}
                       </span>
                     </div>
-                    <p className="text-xs text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground truncate flex items-center">
+                      <CountryFlag country={player.nationality} />
                       {player.nationality || "Unknown"}
                     </p>
                   </div>
@@ -207,7 +364,8 @@ export default function Roster() {
                           <h2 className="text-2xl font-bold text-white">{selectedPlayer.name}</h2>
                           <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                             <span className="flex items-center gap-1">
-                              <Flag className="w-3 h-3" /> {selectedPlayer.nationality || "-"}
+                              <CountryFlag country={selectedPlayer.nationality} />
+                              {selectedPlayer.nationality || "-"}
                             </span>
                             <span>|</span>
                             <span>{selectedPlayer.hand === 'R' ? 'Rechtshaender' : 'Linkshaender'}</span>
@@ -224,7 +382,7 @@ export default function Roster() {
                             <ChevronLeft className="w-5 h-5" />
                           </Button>
                           <span className="text-xs text-muted-foreground font-mono">
-                            {currentIndex + 1}/{players?.length || 0}
+                            {currentIndex + 1}/{sortedPlayers?.length || 0}
                           </span>
                           <Button 
                             size="icon" 
