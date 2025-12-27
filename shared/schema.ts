@@ -17,77 +17,123 @@ export type GameState = typeof gameState.$inferSelect;
 export type InsertGameState = z.infer<typeof insertGameStateSchema>;
 
 // ============================================
-// PLAYERS - Full roster with 20+ attributes
+// PLAYERS - Full roster with 40+ attributes
 // ============================================
 export const players = pgTable("players", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  nickname: text("nickname"),
-  nationality: text("nationality").default("England"),
-  birthYear: integer("birth_year"),
-  hand: text("hand").default("R"),
-  walkOn: text("walk_on"),
-  status: text("status").notNull().default("Active"),
-  avatar: text("avatar"),
   
+  // Basic Info
+  name: text("name").notNull(),
+  nationality: text("nationality").default("England"),
+  birthplace: text("birthplace"),
+  birthday: date("birthday"),
+  debut: date("debut"),
+  plannedRetirement: date("planned_retirement"),
+  hand: text("hand").default("R"),
+  notes: text("notes"),
+  avatar: text("avatar"),
+  status: text("status").notNull().default("Active"),
+  
+  // Career Stats
   overall: integer("overall").notNull().default(50),
   ranking: integer("ranking").default(999),
   prizeMoney: integer("prize_money").default(0),
   
+  // SCORING ATTRIBUTES
   scoringPower: integer("scoring_power").default(50),
   triplePrecision: integer("triple_precision").default(50),
   throwConsistency: integer("throw_consistency").default(50),
   firstDart: integer("first_dart").default(50),
   tempoStability: integer("tempo_stability").default(50),
   
+  // CHECKOUT ATTRIBUTES
   doubleRate: integer("double_rate").default(50),
   keyDoubles: integer("key_doubles").default(50),
   checkoutIQ: integer("checkout_iq").default(50),
   highFinish: integer("high_finish").default(50),
   matchDart: integer("match_dart").default(50),
   
+  // MENTAL ATTRIBUTES
   nerves: integer("nerves").default(50),
   focus: integer("focus").default(50),
+  momentum: integer("momentum").default(50),
   resilience: integer("resilience").default(50),
   confidence: integer("confidence").default(50),
-  clutch: integer("clutch").default(50),
+  preparation: integer("preparation").default(50),
   
+  // PHYSICAL ATTRIBUTES
   stamina: integer("stamina").default(50),
+  adaptability: integer("adaptability").default(50),
+  rhythmRead: integer("rhythm_read").default(50),
+  stage: integer("stage").default(50),
+  trainingDiscipline: integer("training_discipline").default(50),
+  injuryResistance: integer("injury_resistance").default(50),
+  formStability: integer("form_stability").default(50),
   experience: integer("experience").default(50),
-  form: integer("form").default(50),
-  momentum: integer("momentum").default(50),
+  professionalism: integer("professionalism").default(50),
+  
+  // SPECIAL TRAITS (Boolean-like attributes)
+  clutchPlayer: integer("clutch_player").default(50),
+  fastStarter: integer("fast_starter").default(50),
+  comebackMentality: integer("comeback_mentality").default(50),
+  crowdPlayer: integer("crowd_player").default(50),
+  rhythmBreaker: integer("rhythm_breaker").default(50),
+  streaky: integer("streaky").default(50),
+  tvPerformer: integer("tv_performer").default(50),
+  bigStageChoker: integer("big_stage_choker").default(50),
   
   createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true, createdAt: true }).extend({
-  nickname: z.string().optional().nullable(),
   nationality: z.string().optional().default("England"),
-  birthYear: z.number().optional().nullable(),
+  birthplace: z.string().optional().nullable(),
+  birthday: z.string().optional().nullable(),
+  debut: z.string().optional().nullable(),
+  plannedRetirement: z.string().optional().nullable(),
   hand: z.string().optional().default("R"),
-  walkOn: z.string().optional().nullable(),
+  notes: z.string().optional().nullable(),
   avatar: z.string().optional().nullable(),
   ranking: z.number().optional().default(999),
   prizeMoney: z.number().optional().default(0),
+  // Scoring
   scoringPower: z.number().optional().default(50),
   triplePrecision: z.number().optional().default(50),
   throwConsistency: z.number().optional().default(50),
   firstDart: z.number().optional().default(50),
   tempoStability: z.number().optional().default(50),
+  // Checkout
   doubleRate: z.number().optional().default(50),
   keyDoubles: z.number().optional().default(50),
   checkoutIQ: z.number().optional().default(50),
   highFinish: z.number().optional().default(50),
   matchDart: z.number().optional().default(50),
+  // Mental
   nerves: z.number().optional().default(50),
   focus: z.number().optional().default(50),
+  momentum: z.number().optional().default(50),
   resilience: z.number().optional().default(50),
   confidence: z.number().optional().default(50),
-  clutch: z.number().optional().default(50),
+  preparation: z.number().optional().default(50),
+  // Physical
   stamina: z.number().optional().default(50),
+  adaptability: z.number().optional().default(50),
+  rhythmRead: z.number().optional().default(50),
+  stage: z.number().optional().default(50),
+  trainingDiscipline: z.number().optional().default(50),
+  injuryResistance: z.number().optional().default(50),
+  formStability: z.number().optional().default(50),
   experience: z.number().optional().default(50),
-  form: z.number().optional().default(50),
-  momentum: z.number().optional().default(50),
+  professionalism: z.number().optional().default(50),
+  // Special Traits
+  clutchPlayer: z.number().optional().default(50),
+  fastStarter: z.number().optional().default(50),
+  comebackMentality: z.number().optional().default(50),
+  crowdPlayer: z.number().optional().default(50),
+  rhythmBreaker: z.number().optional().default(50),
+  streaky: z.number().optional().default(50),
+  tvPerformer: z.number().optional().default(50),
+  bigStageChoker: z.number().optional().default(50),
 });
 export type Player = typeof players.$inferSelect;
 export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
