@@ -99,14 +99,24 @@ export default function Calendar() {
                 onClick={() => handleEdit(event)}
                 data-testid={`event-card-${event.id}`}
               >
-                <div className="w-16 h-16 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center justify-center shrink-0">
-                  <span className="text-xs font-bold text-primary uppercase">
-                    {format(parseISO(event.startDate), "MMM", { locale: de })}
-                  </span>
-                  <span className="text-2xl font-black text-white">
-                    {format(parseISO(event.startDate), "dd")}
-                  </span>
-                </div>
+                {event.image ? (
+                  <div className="w-16 h-16 rounded-lg bg-white/5 border border-white/10 shrink-0 overflow-hidden">
+                    <img 
+                      src={event.image} 
+                      alt={event.name}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-16 h-16 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center justify-center shrink-0">
+                    <span className="text-xs font-bold text-primary uppercase">
+                      {format(parseISO(event.startDate), "MMM", { locale: de })}
+                    </span>
+                    <span className="text-2xl font-black text-white">
+                      {format(parseISO(event.startDate), "dd")}
+                    </span>
+                  </div>
+                )}
                 
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-1">
