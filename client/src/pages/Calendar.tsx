@@ -167,12 +167,26 @@ export default function Calendar() {
   );
 }
 
+const PRIZE_STAGES = [
+  "Winner",
+  "Runner-up", 
+  "Semi-finalists",
+  "Quarter-finalists",
+  "Last 16",
+  "Last 32",
+  "Last 64",
+  "Last 128",
+  "Last 256"
+];
+
 function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChange: (v: boolean) => void, event: Event | null }) {
   const { toast } = useToast();
   const createMutation = useCreateEvent();
   const updateMutation = useUpdateEvent();
   const deleteMutation = useDeleteEvent();
   const isEditing = !!event;
+  
+  const [prizeStructure, setPrizeStructure] = useState<Record<string, number>>({});
 
   const form = useForm<InsertEvent>({
     resolver: zodResolver(insertEventSchema),
@@ -198,6 +212,7 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
         prizeMoney: event.prizeMoney || 0,
         description: event.description || "",
       });
+      setPrizeStructure(event.prizeStructure || {});
     } else {
       form.reset({
         name: "",
@@ -208,20 +223,36 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
         prizeMoney: 0,
         description: "",
       });
+      setPrizeStructure({});
     }
   }, [event, form]);
 
+  const updatePrizeStage = (stage: string, value: number) => {
+    setPrizeStructure(prev => {
+      if (value === 0) {
+        const { [stage]: _, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [stage]: value };
+    });
+  };
+
   const onSubmit = async (data: InsertEvent) => {
     try {
+      const submitData = {
+        ...data,
+        prizeStructure: Object.keys(prizeStructure).length > 0 ? prizeStructure : null,
+      };
       if (isEditing) {
-        await updateMutation.mutateAsync({ id: event.id, data });
+        await updateMutation.mutateAsync({ id: event.id, data: submitData });
         toast({ title: "Erfolg", description: "Event aktualisiert" });
       } else {
-        await createMutation.mutateAsync(data);
+        await createMutation.mutateAsync(submitData);
         toast({ title: "Erfolg", description: "Event erstellt" });
       }
       onOpenChange(false);
       form.reset();
+      setPrizeStructure({});
     } catch (e) {
       toast({ title: "Fehler", description: "Event konnte nicht gespeichert werden", variant: "destructive" });
     }
@@ -240,7 +271,7 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-card border-white/10 text-white max-w-lg">
+      <DialogContent className="bg-card border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEditing ? "Event bearbeiten" : "Neues Event erstellen"}</DialogTitle>
         </DialogHeader>
@@ -349,19 +380,24 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
               )}
             />
 
-            {event?.prizeStructure && Object.keys(event.prizeStructure).length > 0 && (
-              <div className="bg-black/20 rounded-lg p-3 border border-white/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Preisgeld-Verteilung</p>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                  {Object.entries(event.prizeStructure).map(([stage, amount]) => (
-                    <div key={stage} className="flex justify-between">
-                      <span className="text-muted-foreground">{stage}</span>
-                      <span className="font-mono text-emerald-400">{amount.toLocaleString('de-DE')} GBP</span>
-                    </div>
-                  ))}
-                </div>
+            <div className="bg-black/20 rounded-lg p-3 border border-white/10">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Preisgeld-Verteilung (GBP)</p>
+              <div className="grid grid-cols-3 gap-2">
+                {PRIZE_STAGES.map((stage) => (
+                  <div key={stage} className="flex flex-col gap-1">
+                    <label className="text-xs text-muted-foreground">{stage}</label>
+                    <Input
+                      type="number"
+                      value={prizeStructure[stage] || ""}
+                      onChange={(e) => updatePrizeStage(stage, parseInt(e.target.value) || 0)}
+                      className="bg-black/30 h-8 text-sm"
+                      placeholder="0"
+                      data-testid={`input-prize-${stage.toLowerCase().replace(/\s+/g, '-')}`}
+                    />
+                  </div>
+                ))}
               </div>
-            )}
+            </div>
 
             <FormField
               control={form.control}
