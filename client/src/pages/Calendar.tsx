@@ -197,6 +197,7 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
       startDate: "2011-01-15",
       endDate: "2011-01-15",
       prizeMoney: 0,
+      participants: 64,
       description: "",
     },
   });
@@ -210,6 +211,7 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
         startDate: event.startDate,
         endDate: event.endDate,
         prizeMoney: event.prizeMoney || 0,
+        participants: event.participants || 64,
         description: event.description || "",
       });
       setPrizeStructure(event.prizeStructure || {});
@@ -221,6 +223,7 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
         startDate: "2011-01-15",
         endDate: "2011-01-15",
         prizeMoney: 0,
+        participants: 64,
         description: "",
       });
       setPrizeStructure({});
@@ -359,26 +362,48 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
               />
             </div>
 
-            <FormField
-              control={form.control}
-              name="prizeMoney"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Preisgeld (GBP)</FormLabel>
-                  <FormControl>
-                    <Input 
-                      type="number" 
-                      {...field} 
-                      value={field.value || 0}
-                      onChange={e => field.onChange(parseInt(e.target.value) || 0)}
-                      className="bg-black/20" 
-                      data-testid="input-prize-money"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="prizeMoney"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Preisgeld (GBP)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        {...field} 
+                        value={field.value || 0}
+                        onChange={e => field.onChange(parseInt(e.target.value) || 0)}
+                        className="bg-black/20" 
+                        data-testid="input-prize-money"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="participants"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Teilnehmer</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        {...field} 
+                        value={field.value || 64}
+                        onChange={e => field.onChange(parseInt(e.target.value) || 64)}
+                        className="bg-black/20" 
+                        data-testid="input-participants"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className="bg-black/20 rounded-lg p-3 border border-white/10">
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Preisgeld-Verteilung (GBP)</p>
