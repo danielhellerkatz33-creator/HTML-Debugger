@@ -8,12 +8,7 @@ export function useEvents() {
       const res = await fetch(api.events.list.path, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch events");
       const data = await res.json();
-      // Date coercion is handled by Zod in the response schema automatically if we use z.coerce
-      // But since we are using z.custom without coerce in routes manifest, let's manually fix dates
-      return api.events.list.responses[200].parse(data).map(e => ({
-        ...e,
-        date: new Date(e.date)
-      }));
+      return api.events.list.responses[200].parse(data);
     },
   });
 }
@@ -30,6 +25,41 @@ export function useCreateEvent() {
       });
       if (!res.ok) throw new Error("Failed to create event");
       return api.events.create.responses[201].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.events.list.path] });
+    },
+  });
+}
+
+export function useUpdateEvent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<InsertEvent> }) => {
+      const res = await fetch(`/api/events/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to update event");
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.events.list.path] });
+    },
+  });
+}
+
+export function useDeleteEvent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(`/api/events/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to delete event");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.events.list.path] });

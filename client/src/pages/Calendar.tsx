@@ -1,16 +1,16 @@
 import { Sidebar } from "@/components/Sidebar";
 import { Header } from "@/components/Header";
-import { useEvents, useCreateEvent } from "@/hooks/use-events";
+import { useEvents, useCreateEvent, useUpdateEvent, useDeleteEvent } from "@/hooks/use-events";
 import { useGameState, useSimDay } from "@/hooks/use-game-state";
 import { format, parseISO, isAfter, isBefore, isSameDay } from "date-fns";
 import { de } from "date-fns/locale";
-import { Plus, Calendar as CalendarIcon, MapPin, Play, Trophy } from "lucide-react";
+import { Plus, Calendar as CalendarIcon, MapPin, Play, Trophy, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertEventSchema, type InsertEvent } from "@shared/schema";
+import { insertEventSchema, type InsertEvent, type Event } from "@shared/schema";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,7 +21,8 @@ export default function Calendar() {
   const { data: events } = useEvents();
   const { data: gameState, isLoading: stateLoading } = useGameState();
   const simDayMutation = useSimDay();
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null);
 
   const currentDate = gameState?.currentDate ? parseISO(gameState.currentDate) : new Date("2011-12-01");
   
@@ -34,6 +35,16 @@ export default function Calendar() {
     const endDate = parseISO(e.endDate);
     return isBefore(endDate, currentDate);
   }) || [];
+
+  const handleCreateNew = () => {
+    setEditingEvent(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleEdit = (event: Event) => {
+    setEditingEvent(event);
+    setIsDialogOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground pl-64">
@@ -64,7 +75,7 @@ export default function Calendar() {
               {simDayMutation.isPending ? "..." : "Sim Day"}
             </Button>
             <Button 
-              onClick={() => setIsCreateOpen(true)}
+              onClick={handleCreateNew}
               variant="outline"
               className="border-white/10"
               data-testid="button-add-event"
@@ -84,7 +95,8 @@ export default function Calendar() {
             {upcomingEvents.map((event) => (
               <div 
                 key={event.id} 
-                className="cyber-panel p-6 rounded-xl flex items-center gap-6 group hover:border-primary/50 transition-colors"
+                className="cyber-panel p-6 rounded-xl flex items-center gap-6 group hover:border-primary/50 transition-colors cursor-pointer"
+                onClick={() => handleEdit(event)}
                 data-testid={`event-card-${event.id}`}
               >
                 <div className="w-16 h-16 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center justify-center shrink-0">
@@ -128,6 +140,10 @@ export default function Calendar() {
                     <p className="text-xs text-muted-foreground">Preisgeld</p>
                   </div>
                 )}
+                
+                <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Pencil className="w-4 h-4 text-muted-foreground" />
+                </div>
               </div>
             ))}
             
@@ -142,14 +158,21 @@ export default function Calendar() {
         </div>
       </main>
       
-      <EventDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+      <EventDialog 
+        open={isDialogOpen} 
+        onOpenChange={setIsDialogOpen} 
+        event={editingEvent}
+      />
     </div>
   );
 }
 
-function EventDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (v: boolean) => void }) {
+function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChange: (v: boolean) => void, event: Event | null }) {
   const { toast } = useToast();
   const createMutation = useCreateEvent();
+  const updateMutation = useUpdateEvent();
+  const deleteMutation = useDeleteEvent();
+  const isEditing = !!event;
 
   const form = useForm<InsertEvent>({
     resolver: zodResolver(insertEventSchema),
@@ -157,21 +180,61 @@ function EventDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (v: 
       name: "",
       type: "Major",
       venue: "",
-      startDate: "2011-12-15",
-      endDate: "2012-01-02",
+      startDate: "2011-01-15",
+      endDate: "2011-01-15",
       prizeMoney: 0,
       description: "",
     },
   });
 
+  useEffect(() => {
+    if (event) {
+      form.reset({
+        name: event.name,
+        type: event.type,
+        venue: event.venue || "",
+        startDate: event.startDate,
+        endDate: event.endDate,
+        prizeMoney: event.prizeMoney || 0,
+        description: event.description || "",
+      });
+    } else {
+      form.reset({
+        name: "",
+        type: "Major",
+        venue: "",
+        startDate: "2011-01-15",
+        endDate: "2011-01-15",
+        prizeMoney: 0,
+        description: "",
+      });
+    }
+  }, [event, form]);
+
   const onSubmit = async (data: InsertEvent) => {
     try {
-      await createMutation.mutateAsync(data);
-      toast({ title: "Erfolg", description: "Event erstellt" });
+      if (isEditing) {
+        await updateMutation.mutateAsync({ id: event.id, data });
+        toast({ title: "Erfolg", description: "Event aktualisiert" });
+      } else {
+        await createMutation.mutateAsync(data);
+        toast({ title: "Erfolg", description: "Event erstellt" });
+      }
       onOpenChange(false);
       form.reset();
     } catch (e) {
-      toast({ title: "Fehler", description: "Event konnte nicht erstellt werden", variant: "destructive" });
+      toast({ title: "Fehler", description: "Event konnte nicht gespeichert werden", variant: "destructive" });
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!event) return;
+    try {
+      await deleteMutation.mutateAsync(event.id);
+      toast({ title: "Erfolg", description: "Event geloescht" });
+      onOpenChange(false);
+    } catch (e) {
+      toast({ title: "Fehler", description: "Event konnte nicht geloescht werden", variant: "destructive" });
     }
   };
 
@@ -179,7 +242,7 @@ function EventDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (v: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-card border-white/10 text-white max-w-lg">
         <DialogHeader>
-          <DialogTitle>Neues Event erstellen</DialogTitle>
+          <DialogTitle>{isEditing ? "Event bearbeiten" : "Neues Event erstellen"}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -300,13 +363,35 @@ function EventDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (v: 
               )}
             />
 
-            <div className="flex justify-end gap-2 pt-4 border-t border-white/5">
-              <DialogClose asChild>
-                <Button type="button" variant="ghost" data-testid="button-cancel">Abbrechen</Button>
-              </DialogClose>
-              <Button type="submit" disabled={createMutation.isPending} className="bg-primary text-black" data-testid="button-create-event">
-                Event erstellen
-              </Button>
+            <div className="flex justify-between gap-2 pt-4 border-t border-white/5">
+              <div>
+                {isEditing && (
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    onClick={handleDelete}
+                    disabled={deleteMutation.isPending}
+                    className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                    data-testid="button-delete-event"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Loeschen
+                  </Button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <DialogClose asChild>
+                  <Button type="button" variant="ghost" data-testid="button-cancel">Abbrechen</Button>
+                </DialogClose>
+                <Button 
+                  type="submit" 
+                  disabled={createMutation.isPending || updateMutation.isPending} 
+                  className="bg-primary text-black" 
+                  data-testid="button-save-event"
+                >
+                  {isEditing ? "Speichern" : "Event erstellen"}
+                </Button>
+              </div>
             </div>
           </form>
         </Form>

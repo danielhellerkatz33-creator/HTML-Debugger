@@ -129,6 +129,24 @@ export async function registerRoutes(
     }
   });
 
+  app.put(api.events.update.path, async (req, res) => {
+    try {
+      const input = api.events.update.input.parse(req.body);
+      const event = await storage.updateEvent(Number(req.params.id), input);
+      res.json(event);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      res.status(404).json({ message: "Event not found" });
+    }
+  });
+
+  app.delete(api.events.delete.path, async (req, res) => {
+    await storage.deleteEvent(Number(req.params.id));
+    res.status(204).send();
+  });
+
   // ============================================
   // MATCHES
   // ============================================

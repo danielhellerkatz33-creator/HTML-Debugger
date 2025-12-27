@@ -15,6 +15,8 @@ export interface IStorage {
 
   getEvents(): Promise<Event[]>;
   createEvent(event: InsertEvent): Promise<Event>;
+  updateEvent(id: number, updates: Partial<InsertEvent>): Promise<Event>;
+  deleteEvent(id: number): Promise<void>;
 
   getMatches(): Promise<Match[]>;
   createMatch(match: InsertMatch): Promise<Match>;
@@ -63,6 +65,13 @@ export class DatabaseStorage implements IStorage {
   async createEvent(event: InsertEvent): Promise<Event> {
     const [newEvent] = await db.insert(events).values(event).returning();
     return newEvent;
+  }
+  async updateEvent(id: number, updates: Partial<InsertEvent>): Promise<Event> {
+    const [updated] = await db.update(events).set(updates).where(eq(events.id, id)).returning();
+    return updated;
+  }
+  async deleteEvent(id: number): Promise<void> {
+    await db.delete(events).where(eq(events.id, id));
   }
 
   async getMatches(): Promise<Match[]> {
