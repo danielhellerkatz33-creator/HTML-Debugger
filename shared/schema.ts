@@ -141,6 +141,16 @@ export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
 // ============================================
 // EVENTS - Tournaments & Shows
 // ============================================
+// Round structure type for multi-day tournaments
+// Example: [{ round: "Round 1", startDate: "2010-12-16", endDate: "2010-12-23", format: "Best of 5", matchesPerDay: 8 }]
+export type RoundSchedule = {
+  round: string;
+  startDate: string;
+  endDate: string;
+  format: string;
+  matchesPerDay?: number;
+};
+
 export const events = pgTable("events", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -151,6 +161,7 @@ export const events = pgTable("events", {
   prizeMoney: integer("prize_money").default(0),
   prizeStructure: jsonb("prize_structure").$type<Record<string, number>>(),
   participants: integer("participants").default(64),
+  roundStructure: jsonb("round_structure").$type<RoundSchedule[]>(),
   image: text("image"),
   status: text("status").default("Upcoming"),
   description: text("description"),
