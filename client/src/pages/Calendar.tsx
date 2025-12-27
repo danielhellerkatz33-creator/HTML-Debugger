@@ -91,74 +91,82 @@ export default function Calendar() {
             Anstehende Events ({upcomingEvents.length})
           </h2>
           
-          <div className="grid gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {upcomingEvents.map((event) => (
               <div 
                 key={event.id} 
-                className="cyber-panel p-6 rounded-xl flex items-center gap-6 group hover:border-primary/50 transition-colors cursor-pointer"
+                className="cyber-panel rounded-xl overflow-hidden group hover:border-primary/50 transition-all cursor-pointer flex flex-col"
                 onClick={() => handleEdit(event)}
                 data-testid={`event-card-${event.id}`}
               >
-                {event.image ? (
-                  <div className="w-16 h-16 rounded-lg bg-white/5 border border-white/10 shrink-0 overflow-hidden">
+                <div className="relative aspect-[4/3] bg-gradient-to-br from-white/5 to-white/[0.02]">
+                  {event.image ? (
                     <img 
                       src={event.image} 
                       alt={event.name}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-contain p-4"
                     />
-                  </div>
-                ) : (
-                  <div className="w-16 h-16 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center justify-center shrink-0">
-                    <span className="text-xs font-bold text-primary uppercase">
-                      {format(parseISO(event.startDate), "MMM", { locale: de })}
-                    </span>
-                    <span className="text-2xl font-black text-white">
-                      {format(parseISO(event.startDate), "dd")}
-                    </span>
-                  </div>
-                )}
-                
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-1">
-                    <h3 className="text-xl font-bold text-white">{event.name}</h3>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
-                      event.type === 'Major' ? 'bg-purple-500/20 text-purple-400 border-purple-500/30' : 
-                      event.type === 'TV' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' :
-                      event.type === 'ProTour' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
-                      'bg-white/10 text-muted-foreground border-white/10'
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center">
+                      <span className="text-sm font-bold text-primary uppercase tracking-wider">
+                        {format(parseISO(event.startDate), "MMMM", { locale: de })}
+                      </span>
+                      <span className="text-5xl font-black text-white">
+                        {format(parseISO(event.startDate), "dd")}
+                      </span>
+                      <span className="text-lg text-muted-foreground">
+                        {format(parseISO(event.startDate), "yyyy")}
+                      </span>
+                    </div>
+                  )}
+                  
+                  <div className="absolute top-2 right-2">
+                    <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider border backdrop-blur-sm ${
+                      event.type === 'Major' ? 'bg-purple-500/30 text-purple-300 border-purple-500/50' : 
+                      event.type === 'TV' ? 'bg-blue-500/30 text-blue-300 border-blue-500/50' :
+                      event.type === 'ProTour' ? 'bg-emerald-500/30 text-emerald-300 border-emerald-500/50' :
+                      'bg-white/20 text-white/80 border-white/30'
                     }`}>
                       {event.type}
                     </span>
                   </div>
-                  <p className="text-muted-foreground text-sm flex items-center gap-2">
-                    {event.venue && (
-                      <>
-                        <MapPin className="w-3 h-3" />
-                        {event.venue}
-                        <span>|</span>
-                      </>
-                    )}
-                    {format(parseISO(event.startDate), "dd.MM.yyyy")} - {format(parseISO(event.endDate), "dd.MM.yyyy")}
-                  </p>
-                </div>
-
-                {event.prizeMoney && event.prizeMoney > 0 && (
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-emerald-400 font-mono">
-                      {event.prizeMoney.toLocaleString('de-DE')} GBP
-                    </p>
-                    <p className="text-xs text-muted-foreground">Preisgeld</p>
+                  
+                  <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="bg-black/60 backdrop-blur-sm rounded p-1.5">
+                      <Pencil className="w-3 h-3 text-white" />
+                    </div>
                   </div>
-                )}
+                </div>
                 
-                <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Pencil className="w-4 h-4 text-muted-foreground" />
+                <div className="p-4 flex-1 flex flex-col">
+                  <h3 className="font-bold text-white text-sm leading-tight mb-2 line-clamp-2">{event.name}</h3>
+                  
+                  <div className="mt-auto space-y-1">
+                    {event.venue && (
+                      <p className="text-muted-foreground text-xs flex items-center gap-1.5">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{event.venue}</span>
+                      </p>
+                    )}
+                    <p className="text-muted-foreground text-xs flex items-center gap-1.5">
+                      <CalendarIcon className="w-3 h-3 shrink-0" />
+                      {format(parseISO(event.startDate), "dd.MM.")} - {format(parseISO(event.endDate), "dd.MM.yyyy")}
+                    </p>
+                  </div>
+                  
+                  {event.prizeMoney && event.prizeMoney > 0 && (
+                    <div className="mt-3 pt-3 border-t border-white/10">
+                      <p className="text-sm font-bold text-emerald-400 font-mono">
+                        {event.prizeMoney.toLocaleString('de-DE')} GBP
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
             
             {upcomingEvents.length === 0 && (
-              <div className="text-center py-20 bg-white/5 rounded-xl border border-white/5 border-dashed">
+              <div className="col-span-full text-center py-20 bg-white/5 rounded-xl border border-white/5 border-dashed">
                 <CalendarIcon className="w-10 h-10 text-muted-foreground mx-auto mb-4 opacity-50" />
                 <p className="text-muted-foreground">Keine anstehenden Events</p>
                 <p className="text-xs text-muted-foreground mt-2">Erstelle ein Event oder simuliere Tage weiter</p>
