@@ -11,6 +11,16 @@ export default {
         sm: ".1875rem", /* 3px */
       },
       colors: {
+        cyber: {
+          black: "#0d1116",
+          dark: "#121923",
+          panel: "#161b22",
+          cyan: "#27c7ff",
+          teal: "#00e0a4",
+          danger: "#ff3b4a",
+          muted: "#9fb0c6",
+          text: "#e8f0ff",
+        },
         // Flat / base colors (regular buttons)
         background: "hsl(var(--background) / <alpha-value>)",
         foreground: "hsl(var(--foreground) / <alpha-value>)",
@@ -83,9 +93,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
+        sans: ["Rajdhani", "sans-serif"],
+        mono: ["Share Tech Mono", "monospace"],
       },
       keyframes: {
         "accordion-down": {
