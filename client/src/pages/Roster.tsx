@@ -12,7 +12,8 @@ import {
   ShieldAlert, 
   Dna,
   Save,
-  X
+  X,
+  Activity
 } from "lucide-react";
 import { 
   Dialog, 
@@ -203,14 +204,14 @@ export default function Roster() {
                   </h3>
                   
                   <div className="grid grid-cols-2 gap-x-12 gap-y-6">
-                    <AttributeBar label="In Ring Ability" value={selectedPlayer.inRing || 50} />
-                    <AttributeBar label="Charisma / Mic" value={selectedPlayer.charisma || 50} color="bg-purple-500" />
-                    <AttributeBar label="Technical Skill" value={selectedPlayer.technique || 50} color="bg-blue-500" />
-                    <AttributeBar label="Psychology" value={selectedPlayer.psychology || 50} color="bg-indigo-500" />
-                    <AttributeBar label="Brawling" value={selectedPlayer.brawl || 50} color="bg-red-500" />
-                    <AttributeBar label="High Flying" value={selectedPlayer.aerial || 50} color="bg-sky-500" />
+                    <AttributeBar label="Scoring Power" value={selectedPlayer.scoringPower || 50} />
+                    <AttributeBar label="Triple Precision" value={selectedPlayer.triplePrecision || 50} color="bg-purple-500" />
+                    <AttributeBar label="Throw Consistency" value={selectedPlayer.throwConsistency || 50} color="bg-blue-500" />
+                    <AttributeBar label="Double Rate" value={selectedPlayer.doubleRate || 50} color="bg-indigo-500" />
+                    <AttributeBar label="Nerves" value={selectedPlayer.nerves || 50} color="bg-red-500" />
+                    <AttributeBar label="Focus" value={selectedPlayer.focus || 50} color="bg-sky-500" />
                     <AttributeBar label="Stamina" value={selectedPlayer.stamina || 50} color="bg-green-500" />
-                    <AttributeBar label="Power" value={selectedPlayer.power || 50} color="bg-orange-500" />
+                    <AttributeBar label="Confidence" value={selectedPlayer.confidence || 50} color="bg-orange-500" />
                   </div>
                 </div>
               </motion.div>
@@ -252,14 +253,14 @@ function PlayerFormDialog({ open, onOpenChange, player }: { open: boolean, onOpe
       status: "Active",
       role: "Face",
       overall: 50,
-      inRing: 50,
-      charisma: 50,
-      technique: 50,
-      psychology: 50,
-      brawl: 50,
-      aerial: 50,
+      scoringPower: 50,
+      triplePrecision: 50,
+      throwConsistency: 50,
+      doubleRate: 50,
+      nerves: 50,
+      focus: 50,
       stamina: 50,
-      power: 50,
+      confidence: 50,
       avatar: "",
     },
   });
@@ -376,7 +377,7 @@ function PlayerFormDialog({ open, onOpenChange, player }: { open: boolean, onOpe
             <div className="space-y-4 pt-4 border-t border-white/5">
               <h4 className="text-sm font-bold text-primary uppercase">Attributes (0-99)</h4>
               <div className="grid grid-cols-4 gap-4">
-                {['overall', 'inRing', 'charisma', 'technique', 'psychology', 'brawl', 'aerial', 'power'].map((attr) => (
+                {['overall', 'scoringPower', 'triplePrecision', 'throwConsistency', 'doubleRate', 'nerves', 'focus', 'stamina', 'confidence'].map((attr) => (
                   <FormField
                     key={attr}
                     control={form.control}
