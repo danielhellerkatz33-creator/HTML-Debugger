@@ -149,6 +149,10 @@ export type RoundSchedule = {
   endDate: string;
   format: string;
   matchesPerDay?: number;
+  participants?: number;      // Anzahl Spieler die in dieser Runde starten
+  qualifySpots?: number;      // Anzahl Plaetze die in die naechste Runde qualifizieren (fuer Vorrunden)
+  seededPlayers?: number;     // Anzahl gesetzte Spieler (Seeds)
+  unseededPlayers?: number;   // Anzahl ungesetzte Spieler
 };
 
 export const events = pgTable("events", {
