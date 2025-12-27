@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, date, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -149,6 +149,7 @@ export const events = pgTable("events", {
   startDate: date("start_date").notNull(),
   endDate: date("end_date").notNull(),
   prizeMoney: integer("prize_money").default(0),
+  prizeStructure: jsonb("prize_structure").$type<Record<string, number>>(),
   status: text("status").default("Upcoming"),
   description: text("description"),
 });

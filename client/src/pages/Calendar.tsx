@@ -349,6 +349,20 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
               )}
             />
 
+            {event?.prizeStructure && Object.keys(event.prizeStructure).length > 0 && (
+              <div className="bg-black/20 rounded-lg p-3 border border-white/10">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Preisgeld-Verteilung</p>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                  {Object.entries(event.prizeStructure).map(([stage, amount]) => (
+                    <div key={stage} className="flex justify-between">
+                      <span className="text-muted-foreground">{stage}</span>
+                      <span className="font-mono text-emerald-400">{amount.toLocaleString('de-DE')} GBP</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <FormField
               control={form.control}
               name="description"
