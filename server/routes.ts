@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
+import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -161,6 +162,31 @@ export async function registerRoutes(
     const input = api.logs.create.input.parse(req.body);
     const log = await storage.createLog(input);
     res.status(201).json(log);
+  });
+
+  // ============================================
+  // OBJECT STORAGE ROUTES
+  // ============================================
+  registerObjectStorageRoutes(app);
+
+  // Bulk update player avatars
+  app.post("/api/players/bulk-avatar", async (req, res) => {
+    try {
+      const { assignments } = req.body;
+      if (!assignments || !Array.isArray(assignments)) {
+        return res.status(400).json({ message: "assignments array required" });
+      }
+      
+      const results = [];
+      for (const { playerId, avatarPath } of assignments) {
+        const updated = await storage.updatePlayer(playerId, { avatar: avatarPath });
+        results.push({ playerId, success: !!updated });
+      }
+      
+      res.json({ results });
+    } catch (err) {
+      res.status(500).json({ message: "Failed to update avatars" });
+    }
   });
 
   // ============================================

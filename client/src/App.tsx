@@ -9,6 +9,7 @@ import Roster from "@/pages/Roster";
 import Titles from "@/pages/Titles";
 import Calendar from "@/pages/Calendar";
 import Office from "@/pages/Office";
+import BulkImageUpload from "@/pages/BulkImageUpload";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/titles" component={Titles} />
       <Route path="/calendar" component={Calendar} />
       <Route path="/office" component={Office} />
+      <Route path="/upload" component={BulkImageUpload} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -6,7 +6,8 @@ import {
   Trophy, 
   CalendarDays, 
   Building2, 
-  Settings 
+  Settings,
+  Upload
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -16,6 +17,7 @@ const navItems = [
   { icon: Trophy, label: "Titles", href: "/titles" },
   { icon: CalendarDays, label: "Calendar", href: "/calendar" },
   { icon: Building2, label: "Office", href: "/office" },
+  { icon: Upload, label: "Bilder Import", href: "/upload" },
 ];
 
 export function Sidebar() {
