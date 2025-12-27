@@ -312,7 +312,7 @@ export default function Roster() {
                 >
                   <div className="w-10 h-10 rounded bg-white/5 flex items-center justify-center border border-white/10 flex-shrink-0">
                     {player.avatar ? (
-                      <img src={player.avatar} alt={player.name} className="w-full h-full object-cover rounded" />
+                      <img src={player.avatar} alt={player.name} className="w-full h-full object-contain rounded" />
                     ) : (
                       <User className="w-5 h-5 text-muted-foreground" />
                     )}
@@ -352,7 +352,7 @@ export default function Roster() {
                   <div className="p-4 flex gap-6">
                     <div className="w-40 h-48 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
                       {selectedPlayer.avatar ? (
-                        <img src={selectedPlayer.avatar} alt={selectedPlayer.name} className="w-full h-full object-cover" />
+                        <img src={selectedPlayer.avatar} alt={selectedPlayer.name} className="w-full h-full object-contain" />
                       ) : (
                         <User className="w-20 h-20 text-muted-foreground/50" />
                       )}
