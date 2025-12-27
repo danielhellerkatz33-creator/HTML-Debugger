@@ -237,11 +237,11 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
   const handleImageUpload = async (file: File) => {
     setIsUploading(true);
     try {
-      const urlRes = await fetch("/api/object-storage/upload-url", {
+      const urlRes = await fetch("/api/uploads/request-url", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          filename: file.name,
+          name: file.name,
           size: file.size,
           contentType: file.type || "image/jpeg"
         })
@@ -444,7 +444,7 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
                 {eventImage ? (
                   <div className="relative">
                     <img 
-                      src={`/api/object-storage/file/${eventImage}`} 
+                      src={eventImage} 
                       alt="Event Logo" 
                       className="w-16 h-16 object-contain rounded border border-white/10"
                     />
