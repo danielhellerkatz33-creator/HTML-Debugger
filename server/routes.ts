@@ -223,6 +223,10 @@ export async function registerRoutes(
   });
 
   app.delete(api.titles.delete.path, async (req, res) => {
+    const title = await storage.getTitle(Number(req.params.id));
+    if (!title) {
+      return res.status(404).json({ message: "Title not found" });
+    }
     await storage.deleteTitle(Number(req.params.id));
     res.status(204).send();
   });
@@ -237,10 +241,15 @@ export async function registerRoutes(
 
   app.post(api.titleHistory.create.path, async (req, res) => {
     try {
+      const titleId = Number(req.params.titleId);
+      const title = await storage.getTitle(titleId);
+      if (!title) {
+        return res.status(404).json({ message: "Title not found" });
+      }
       const input = api.titleHistory.create.input.parse(req.body);
       const entry = await storage.createTitleHistory({
         ...input,
-        titleId: Number(req.params.titleId)
+        titleId
       });
       res.status(201).json(entry);
     } catch (err) {
