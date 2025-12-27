@@ -4,7 +4,7 @@ import { useEvents, useCreateEvent, useUpdateEvent, useDeleteEvent } from "@/hoo
 import { useGameState, useSimDay } from "@/hooks/use-game-state";
 import { format, parseISO, isAfter, isBefore, isSameDay } from "date-fns";
 import { de } from "date-fns/locale";
-import { Plus, Calendar as CalendarIcon, MapPin, Play, Trophy, Pencil, Trash2 } from "lucide-react";
+import { Plus, Calendar as CalendarIcon, MapPin, Play, Trophy, Pencil, Trash2, ImageIcon, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
@@ -187,6 +187,8 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
   const isEditing = !!event;
   
   const [prizeStructure, setPrizeStructure] = useState<Record<string, number>>({});
+  const [eventImage, setEventImage] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<InsertEvent>({
     resolver: zodResolver(insertEventSchema),
@@ -215,6 +217,7 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
         description: event.description || "",
       });
       setPrizeStructure(event.prizeStructure || {});
+      setEventImage(event.image || null);
     } else {
       form.reset({
         name: "",
@@ -227,8 +230,37 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
         description: "",
       });
       setPrizeStructure({});
+      setEventImage(null);
     }
   }, [event, form]);
+
+  const handleImageUpload = async (file: File) => {
+    setIsUploading(true);
+    try {
+      const urlRes = await fetch("/api/object-storage/upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          size: file.size,
+          contentType: file.type || "image/jpeg"
+        })
+      });
+      if (!urlRes.ok) throw new Error("Failed to get upload URL");
+      const { uploadURL, objectPath } = await urlRes.json();
+
+      await fetch(uploadURL, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type || "image/jpeg" }
+      });
+
+      setEventImage(objectPath);
+    } catch (err) {
+      toast({ title: "Fehler", description: "Bild konnte nicht hochgeladen werden", variant: "destructive" });
+    }
+    setIsUploading(false);
+  };
 
   const updatePrizeStage = (stage: string, value: number) => {
     setPrizeStructure(prev => {
@@ -245,6 +277,7 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
       const submitData = {
         ...data,
         prizeStructure: Object.keys(prizeStructure).length > 0 ? prizeStructure : null,
+        image: eventImage,
       };
       if (isEditing) {
         await updateMutation.mutateAsync({ id: event.id, data: submitData });
@@ -403,6 +436,57 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
                   </FormItem>
                 )}
               />
+            </div>
+
+            <div className="bg-black/20 rounded-lg p-3 border border-white/10">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Event Logo/Bild</p>
+              <div className="flex items-center gap-4">
+                {eventImage ? (
+                  <div className="relative">
+                    <img 
+                      src={`/api/object-storage/file/${eventImage}`} 
+                      alt="Event Logo" 
+                      className="w-16 h-16 object-contain rounded border border-white/10"
+                    />
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      className="absolute -top-2 -right-2 h-6 w-6"
+                      onClick={() => setEventImage(null)}
+                      data-testid="button-remove-event-image"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="w-16 h-16 bg-black/30 rounded border border-white/10 flex items-center justify-center">
+                    <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                  </div>
+                )}
+                <label className="flex-1">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleImageUpload(file);
+                    }}
+                    data-testid="input-event-image"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isUploading}
+                    className="pointer-events-none"
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    {isUploading ? "Wird hochgeladen..." : "Bild waehlen"}
+                  </Button>
+                </label>
+              </div>
             </div>
 
             <div className="bg-black/20 rounded-lg p-3 border border-white/10">

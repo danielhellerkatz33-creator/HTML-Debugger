@@ -151,6 +151,7 @@ export const events = pgTable("events", {
   prizeMoney: integer("prize_money").default(0),
   prizeStructure: jsonb("prize_structure").$type<Record<string, number>>(),
   participants: integer("participants").default(64),
+  image: text("image"),
   status: text("status").default("Upcoming"),
   description: text("description"),
 });
