@@ -194,7 +194,8 @@ const PRIZE_STAGES = [
   "Last 32",
   "Last 64",
   "Last 128",
-  "Last 256"
+  "Last 256",
+  "Vorrunde"
 ];
 
 function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChange: (v: boolean) => void, event: Event | null }) {
@@ -509,6 +510,29 @@ function EventDialog({ open, onOpenChange, event }: { open: boolean, onOpenChang
 
             <div className="bg-black/20 rounded-lg p-3 border border-white/10">
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Preisgeld-Verteilung (GBP)</p>
+              
+              {Object.keys(prizeStructure).length > 0 && (
+                <div className="mb-4 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+                  <p className="text-xs text-emerald-400 uppercase tracking-wider mb-2">Aktuelle Verteilung</p>
+                  <div className="space-y-1">
+                    {Object.entries(prizeStructure)
+                      .sort(([,a], [,b]) => b - a)
+                      .map(([stage, amount]) => (
+                        <div key={stage} className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">{stage}</span>
+                          <span className="text-emerald-400 font-mono font-bold">{amount.toLocaleString('de-DE')} GBP</span>
+                        </div>
+                      ))}
+                    <div className="flex justify-between text-sm pt-2 mt-2 border-t border-emerald-500/20">
+                      <span className="text-white font-bold">Gesamt</span>
+                      <span className="text-emerald-400 font-mono font-bold">
+                        {Object.values(prizeStructure).reduce((a, b) => a + b, 0).toLocaleString('de-DE')} GBP
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
               <div className="grid grid-cols-3 gap-2">
                 {PRIZE_STAGES.map((stage) => (
                   <div key={stage} className="flex flex-col gap-1">
