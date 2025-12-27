@@ -1,49 +1,62 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Players/Roster
+// ============================================
+// SIMULATION STATE - The game clock
+// ============================================
+export const gameState = pgTable("game_state", {
+  id: serial("id").primaryKey(),
+  currentDate: date("current_date").notNull(),
+  weekNumber: integer("week_number").default(1),
+  season: integer("season").default(2011),
+});
+
+export const insertGameStateSchema = createInsertSchema(gameState).omit({ id: true });
+export type GameState = typeof gameState.$inferSelect;
+export type InsertGameState = z.infer<typeof insertGameStateSchema>;
+
+// ============================================
+// PLAYERS - Full roster with 20+ attributes
+// ============================================
 export const players = pgTable("players", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   nickname: text("nickname"),
-  nationality: text("nationality"),
-  billedFrom: text("billed_from"),
-  birthplace: text("birthplace"),
-  age: integer("age"),
+  nationality: text("nationality").default("England"),
+  birthYear: integer("birth_year"),
   hand: text("hand").default("R"),
-  overall: integer("overall").notNull().default(50),
+  walkOn: text("walk_on"),
   status: text("status").notNull().default("Active"),
-  role: text("role").default("Face"),
   avatar: text("avatar"),
-  momentum: integer("momentum").default(50),
-  // Skills
+  
+  overall: integer("overall").notNull().default(50),
+  ranking: integer("ranking").default(999),
+  prizeMoney: integer("prize_money").default(0),
+  
   scoringPower: integer("scoring_power").default(50),
   triplePrecision: integer("triple_precision").default(50),
   throwConsistency: integer("throw_consistency").default(50),
   firstDart: integer("first_dart").default(50),
   tempoStability: integer("tempo_stability").default(50),
+  
   doubleRate: integer("double_rate").default(50),
   keyDoubles: integer("key_doubles").default(50),
   checkoutIQ: integer("checkout_iq").default(50),
   highFinish: integer("high_finish").default(50),
-  matchdart: integer("matchdart").default(50),
+  matchDart: integer("match_dart").default(50),
+  
   nerves: integer("nerves").default(50),
   focus: integer("focus").default(50),
   resilience: integer("resilience").default(50),
   confidence: integer("confidence").default(50),
-  preparation: integer("preparation").default(50),
+  clutch: integer("clutch").default(50),
+  
   stamina: integer("stamina").default(50),
-  adaptability: integer("adaptability").default(50),
-  rhythmRead: integer("rhythm_read").default(50),
-  stage: integer("stage").default(50),
-  power: integer("power").default(50),
   experience: integer("experience").default(50),
-  professionalism: integer("professionalism").default(50),
-  trainingDiscipline: integer("training_discipline").default(50),
-  injuryResistance: integer("injury_resistance").default(50),
-  formStability: integer("form_stability").default(50),
-  notes: text("notes"),
+  form: integer("form").default(50),
+  momentum: integer("momentum").default(50),
+  
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -51,25 +64,18 @@ export const insertPlayerSchema = createInsertSchema(players).omit({ id: true, c
 export type Player = typeof players.$inferSelect;
 export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
 
-// Titles/Championships
-export const titles = pgTable("titles", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  prestige: integer("prestige").default(0),
-  holderId: integer("holder_id"),
-  imageUrl: text("image_url"),
-});
-
-export const insertTitleSchema = createInsertSchema(titles).omit({ id: true });
-export type Title = typeof titles.$inferSelect;
-export type InsertTitle = z.infer<typeof insertTitleSchema>;
-
-// Events (Calendar)
+// ============================================
+// EVENTS - Tournaments & Shows
+// ============================================
 export const events = pgTable("events", {
   id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  date: timestamp("date").notNull(),
-  type: text("type").notNull(),
+  name: text("name").notNull(),
+  type: text("type").notNull().default("Major"),
+  venue: text("venue"),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  prizeMoney: integer("prize_money").default(0),
+  status: text("status").default("Upcoming"),
   description: text("description"),
 });
 
@@ -77,7 +83,29 @@ export const insertEventSchema = createInsertSchema(events).omit({ id: true });
 export type Event = typeof events.$inferSelect;
 export type InsertEvent = z.infer<typeof insertEventSchema>;
 
-// Logs/History
+// ============================================
+// MATCHES - Individual match results
+// ============================================
+export const matches = pgTable("matches", {
+  id: serial("id").primaryKey(),
+  eventId: integer("event_id"),
+  round: text("round"),
+  player1Id: integer("player1_id"),
+  player2Id: integer("player2_id"),
+  player1Score: integer("player1_score"),
+  player2Score: integer("player2_score"),
+  winnerId: integer("winner_id"),
+  matchDate: date("match_date"),
+  status: text("status").default("Scheduled"),
+});
+
+export const insertMatchSchema = createInsertSchema(matches).omit({ id: true });
+export type Match = typeof matches.$inferSelect;
+export type InsertMatch = z.infer<typeof insertMatchSchema>;
+
+// ============================================
+// ACTIVITY LOG - Game history
+// ============================================
 export const logs = pgTable("logs", {
   id: serial("id").primaryKey(),
   message: text("message").notNull(),

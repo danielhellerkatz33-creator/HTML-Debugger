@@ -9,6 +9,54 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
+  // ============================================
+  // GAME STATE & SIM DAY
+  // ============================================
+  app.get(api.gameState.get.path, async (req, res) => {
+    const state = await storage.getGameState();
+    if (!state) {
+      const newState = await storage.initGameState({ 
+        currentDate: "2011-12-01",
+        weekNumber: 1,
+        season: 2011
+      });
+      return res.json(newState);
+    }
+    res.json(state);
+  });
+
+  app.post(api.gameState.simDay.path, async (req, res) => {
+    let state = await storage.getGameState();
+    if (!state) {
+      state = await storage.initGameState({ 
+        currentDate: "2011-12-01",
+        weekNumber: 1,
+        season: 2011
+      });
+    }
+
+    const currentDate = new Date(state.currentDate);
+    currentDate.setDate(currentDate.getDate() + 1);
+    
+    const newDateStr = currentDate.toISOString().split('T')[0];
+    const newYear = currentDate.getFullYear();
+    
+    const updatedState = await storage.updateGameState(state.id, {
+      currentDate: newDateStr,
+      season: newYear
+    });
+
+    await storage.createLog({ 
+      message: `Simulated to ${newDateStr}`, 
+      type: "info" 
+    });
+
+    res.json(updatedState);
+  });
+
+  // ============================================
+  // PLAYERS
+  // ============================================
   app.get(api.players.list.path, async (req, res) => {
     const players = await storage.getPlayers();
     res.json(players);
@@ -51,28 +99,51 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
-  app.get(api.titles.list.path, async (req, res) => {
-    const titles = await storage.getTitles();
-    res.json(titles);
-  });
-
-  app.post(api.titles.create.path, async (req, res) => {
-    const input = api.titles.create.input.parse(req.body);
-    const title = await storage.createTitle(input);
-    res.status(201).json(title);
-  });
-
+  // ============================================
+  // EVENTS
+  // ============================================
   app.get(api.events.list.path, async (req, res) => {
     const events = await storage.getEvents();
     res.json(events);
   });
 
   app.post(api.events.create.path, async (req, res) => {
-    const input = api.events.create.input.parse(req.body);
-    const event = await storage.createEvent(input);
-    res.status(201).json(event);
+    try {
+      const input = api.events.create.input.parse(req.body);
+      const event = await storage.createEvent(input);
+      res.status(201).json(event);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
   });
 
+  // ============================================
+  // MATCHES
+  // ============================================
+  app.get(api.matches.list.path, async (req, res) => {
+    const matches = await storage.getMatches();
+    res.json(matches);
+  });
+
+  app.post(api.matches.create.path, async (req, res) => {
+    try {
+      const input = api.matches.create.input.parse(req.body);
+      const match = await storage.createMatch(input);
+      res.status(201).json(match);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // ============================================
+  // LOGS
+  // ============================================
   app.get(api.logs.list.path, async (req, res) => {
     const logs = await storage.getLogs();
     res.json(logs);
@@ -84,22 +155,21 @@ export async function registerRoutes(
     res.status(201).json(log);
   });
 
-  // Initial seeding with actual data from HTML
+  // ============================================
+  // INITIAL SEED
+  // ============================================
   async function seedDatabase() {
-    const existingPlayers = await storage.getPlayers();
-    if (existingPlayers.length === 0) {
-      const demoPlayers = [
-        { name: "Gerwyn Price", nickname: "The Iceman", overall: 93, nationality: "Wales", age: 39, hand: "R", momentum: 50, scoringPower: 93, triplePrecision: 92, throwConsistency: 90, firstDart: 91, nerves: 85, focus: 88, doubleRate: 85 },
-        { name: "Michael van Gerwen", nickname: "Mighty Mike", overall: 94, nationality: "Netherlands", age: 36, hand: "R", momentum: 50, scoringPower: 95, triplePrecision: 94, throwConsistency: 92, firstDart: 93, nerves: 90, focus: 92, doubleRate: 88 },
-        { name: "Peter Wright", nickname: "Snakebite", overall: 91, nationality: "Scotland", age: 54, hand: "R", momentum: 50, scoringPower: 90, triplePrecision: 88, throwConsistency: 85, firstDart: 89, nerves: 92, focus: 85, doubleRate: 84 },
-        { name: "Luke Humphries", nickname: "Cool Hand Luke", overall: 92, nationality: "England", age: 30, hand: "R", momentum: 50, scoringPower: 92, triplePrecision: 91, throwConsistency: 90, firstDart: 90, nerves: 88, focus: 90, doubleRate: 86 },
-        { name: "Jonny Clayton", nickname: "The Ferret", overall: 90, nationality: "Wales", age: 50, hand: "R", momentum: 50, scoringPower: 88, triplePrecision: 87, throwConsistency: 88, firstDart: 88, nerves: 90, focus: 88, doubleRate: 82 }
-      ];
-      for (const p of demoPlayers) {
-        await storage.createPlayer(p as any);
-      }
-
-      await storage.createLog({ message: "Database seeded with original PDC players.", type: "success" });
+    const state = await storage.getGameState();
+    if (!state) {
+      await storage.initGameState({ 
+        currentDate: "2011-12-01",
+        weekNumber: 1,
+        season: 2011
+      });
+      await storage.createLog({ 
+        message: "Darts Manager initialized. Start date: December 1, 2011", 
+        type: "success" 
+      });
     }
   }
 

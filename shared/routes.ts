@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertPlayerSchema, insertTitleSchema, insertEventSchema, insertLogSchema, players, titles, events, logs } from './schema';
+import { insertPlayerSchema, insertEventSchema, insertLogSchema, insertMatchSchema, insertGameStateSchema, players, events, logs, matches, gameState } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -15,6 +15,22 @@ export const errorSchemas = {
 };
 
 export const api = {
+  gameState: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/game-state',
+      responses: {
+        200: z.custom<typeof gameState.$inferSelect>(),
+      },
+    },
+    simDay: {
+      method: 'POST' as const,
+      path: '/api/sim-day',
+      responses: {
+        200: z.custom<typeof gameState.$inferSelect>(),
+      },
+    },
+  },
   players: {
     list: {
       method: 'GET' as const,
@@ -59,34 +75,6 @@ export const api = {
       },
     },
   },
-  titles: {
-    list: {
-      method: 'GET' as const,
-      path: '/api/titles',
-      responses: {
-        200: z.array(z.custom<typeof titles.$inferSelect>()),
-      },
-    },
-    create: {
-      method: 'POST' as const,
-      path: '/api/titles',
-      input: insertTitleSchema,
-      responses: {
-        201: z.custom<typeof titles.$inferSelect>(),
-        400: errorSchemas.validation,
-      },
-    },
-    update: {
-      method: 'PUT' as const,
-      path: '/api/titles/:id',
-      input: insertTitleSchema.partial(),
-      responses: {
-        200: z.custom<typeof titles.$inferSelect>(),
-        400: errorSchemas.validation,
-        404: errorSchemas.notFound,
-      },
-    },
-  },
   events: {
     list: {
       method: 'GET' as const,
@@ -101,6 +89,24 @@ export const api = {
       input: insertEventSchema,
       responses: {
         201: z.custom<typeof events.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+  },
+  matches: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/matches',
+      responses: {
+        200: z.array(z.custom<typeof matches.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/matches',
+      input: insertMatchSchema,
+      responses: {
+        201: z.custom<typeof matches.$inferSelect>(),
         400: errorSchemas.validation,
       },
     },
